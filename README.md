@@ -54,15 +54,42 @@
 
 ---
 
-## Quick Start
+## Installation on macOS
+
+### Quick Install (One-Liner)
+
+Download the latest release binary (`v1.0.0`) directly from GitHub Releases into `~/.local/bin/vid-remix`:
 
 ```bash
-# Clone the repository
+mkdir -p ~/.local/bin && \
+curl -fsSL https://github.com/loud-thunder/vid-remix/releases/download/v1.0.0/vid-remix -o ~/.local/bin/vid-remix && \
+chmod +x ~/.local/bin/vid-remix
+```
+
+### PATH Setup
+
+Make sure `~/.local/bin` is in your `$PATH` (add this to `~/.zshrc` if needed):
+
+```bash
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+### macOS Gatekeeper Note
+
+If macOS blocks execution of the downloaded binary because it is unnotarized, clear the quarantine attribute:
+
+```bash
+xattr -d com.apple.quarantine ~/.local/bin/vid-remix
+```
+
+### Building from Source
+
+Alternatively, clone the repository and build with Cargo:
+
+```bash
 git clone https://github.com/loud-thunder/vid-remix.git
 cd vid-remix
-
-# Build and run in release mode
-cargo run --release
+cargo build --release
 ```
 
 ---
