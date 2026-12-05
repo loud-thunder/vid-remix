@@ -1,11 +1,9 @@
-# vid-remix
+# vid-remix ✂️
 
 [![Rust](https://img.shields.io/badge/built_with-Rust-DEA584?logo=rust&logoColor=white)](https://www.rust-lang.org/)
 [![egui](https://img.shields.io/badge/UI-egui%20%2F%20eframe-4B8BBE)](https://github.com/emilk/egui)
 [![FFmpeg](https://img.shields.io/badge/powered_by-FFmpeg-007808?logo=ffmpeg&logoColor=white)](https://ffmpeg.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-
-**Match any video's duration to an audio track—with live synchronized preview and one-click MP4 export.**
 
 `vid-remix` is a native, lightweight desktop application built in Rust for creators, editors, and musicians who need to sync a video clip to a song, voiceover, or sound effect without spinning up a heavy timeline editor. Drop in your video and audio, pick a timing strategy, preview the result in real time, and export a ready-to-share MP4.
 
