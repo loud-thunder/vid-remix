@@ -3,6 +3,11 @@ name = "vid-remix"
 version = "1.0.0"
 edition = "2021"
 description = "Match a video's duration to an audio file with live preview and FFmpeg export"
+license = "MIT"
+repository = "https://github.com/loud-thunder/vid-remix"
+readme = "README.md"
+keywords = ["video", "audio", "ffmpeg", "egui", "remix"]
+categories = ["multimedia::video", "multimedia::audio", "gui"]
 
 [dependencies]
 eframe = "0.31"
