@@ -1,6 +1,6 @@
 [package]
 name = "vid-remix"
-version = "0.1.0"
+version = "1.0.0"
 edition = "2021"
 description = "Match a video's duration to an audio file with live preview and FFmpeg export"
 
