@@ -1,0 +1,14 @@
+[package]
+name = "vid-remix"
+version = "0.1.0"
+edition = "2021"
+description = "Match a video's duration to an audio file with live preview and FFmpeg export"
+
+[dependencies]
+eframe = "0.31"
+egui = "0.31"
+rfd = "0.15"
+rodio = "0.20"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+tempfile = "3.15"
