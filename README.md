@@ -1,32 +1,51 @@
 # vid-remix
 
 [![Rust](https://img.shields.io/badge/built_with-Rust-DEA584?logo=rust&logoColor=white)](https://www.rust-lang.org/)
+[![egui](https://img.shields.io/badge/UI-egui%20%2F%20eframe-4B8BBE)](https://github.com/emilk/egui)
 [![FFmpeg](https://img.shields.io/badge/powered_by-FFmpeg-007808?logo=ffmpeg&logoColor=white)](https://ffmpeg.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**Match any video's duration to an audio track—with live preview and one-click MP4 export.**
+**Match any video's duration to an audio track—with live synchronized preview and one-click MP4 export.**
 
-`vid-remix` is a fast, lightweight desktop app for creators, editors, and musicians who need to sync a video clip to a song, voiceover, or sound effect without opening a heavy timeline editor. Drop in your video and audio, pick how you want the timing matched, preview the result in real time, and export a ready-to-share MP4.
+`vid-remix` is a native, lightweight desktop application built in Rust for creators, editors, and musicians who need to sync a video clip to a song, voiceover, or sound effect without spinning up a heavy timeline editor. Drop in your video and audio, pick a timing strategy, preview the result in real time, and export a ready-to-share MP4.
 
 ---
 
 ## Why vid-remix?
 
-- **No bloated NLE required** — Skip multi-track timelines when all you need is a clean audio-video duration match.
-- **Instant visual feedback** — Scrub and play back your remixed video synced to your audio before committing to an export.
-- **Predictable, high-quality output** — Exports standard H.264 + AAC `.mp4` files ready for social media, YouTube, or client delivery.
+- **Zero-bloat workflow** — Skip multi-track NLEs when all you need is a clean audio-video duration match.
+- **Real-time visual feedback** — Scrub and play back your remixed video locked to your audio before committing to an encode.
+- **Production-ready output** — Exports standard H.264 + AAC `.mp4` files ready for social media, YouTube, or client delivery.
+- **Native performance** — Compiled to a single fast binary with an immediate-mode GPU-accelerated UI (`egui`) and non-blocking background encoding.
 
 ---
 
-## Features
+## Duration-Matching Modes
 
-- **Three Duration-Matching Modes**
-  - **Loop / Repeat** — Repeats the video from the start and cuts cleanly at the end of the audio.
-  - **Time-Stretch** — Scales video playback speed up or down to match the exact audio duration.
-  - **Ping-Pong** — Alternates forward and reverse playback for seamless, jump-free loops.
+| Mode | Behavior | Best For |
+| :--- | :--- | :--- |
+| **Loop / Repeat** | Repeats the video from the start and cuts cleanly at the end of the audio. | Music visualizers, B-roll loops, ambient backgrounds |
+| **Time-Stretch** | Scales video playback speed up or down to match the exact audio duration. | Timelapses, syncing action clips to voiceovers |
+| **Ping-Pong** | Alternates forward and reverse playback for seamless, jump-free loops. | Short motion clips, GIF-style loops, abstract visuals |
+
+---
+
+## Key Features
+
 - **Live Synchronized Preview** — Play, pause, and scrub through the matched video and audio in real time.
-- **Drag-and-Drop Workflow** — Drop video and audio files directly into the window, or use the built-in file browser.
-- **Flexible Export Presets** — Choose between **Fast**, **Balanced**, and **High** quality H.264 + AAC MP4 presets, with background encoding and cancel support.
+- **Drag-and-Drop Media Loading** — Drop video and audio files directly into the window, or use the native file dialog.
+- **Flexible Export Presets** — Choose between **Fast**, **Balanced**, and **High** quality H.264 + AAC MP4 presets.
+- **Non-Blocking Background Export** — Encode in the background with live progress and instant cancel support.
+
+---
+
+## Tech Stack & Architecture
+
+- **Language:** Rust (2021 edition)
+- **GUI:** [`eframe`](https://crates.io/crates/eframe) / [`egui`](https://crates.io/crates/egui) for a responsive, immediate-mode native interface
+- **Audio Playback:** [`rodio`](https://crates.io/crates/rodio) for low-latency audio playback and synchronization
+- **Media Processing:** `ffmpeg` & `ffprobe` (parsed via `serde_json`) for stream inspection, frame extraction, and H.264/AAC encoding
+- **Native Integration:** [`rfd`](https://crates.io/crates/rfd) for native OS file dialogs and [`tempfile`](https://crates.io/crates/tempfile) for safe temporary workspace management
 
 ---
 
@@ -44,7 +63,7 @@
 git clone https://github.com/loud-thunder/vid-remix.git
 cd vid-remix
 
-# Run the application
+# Build and run in release mode
 cargo run --release
 ```
 
