@@ -60,11 +60,93 @@ impl QualityPreset {
 
     pub fn crf(self) -> &'static str {
         match self {
-            QualityPreset::Fast => "23",
-            QualityPreset::Balanced => "18",
-            QualityPreset::High => "15",
+            QualityPreset::Fast => "28",
+            QualityPreset::Balanced => "24",
+            QualityPreset::High => "20",
         }
     }
+
+    /// Quality value for `h264_videotoolbox` (`-q:v`, 1-100 where higher is better quality).
+    pub fn videotoolbox_q(self) -> &'static str {
+        match self {
+            QualityPreset::Fast => "50",
+            QualityPreset::Balanced => "65",
+            QualityPreset::High => "75",
+        }
+    }
+
+    /// Constant quality value for `h264_nvenc` (`-cq`), `h264_qsv` (`-global_quality`), or `h264_vaapi` (`-qp`).
+    pub fn hw_qp(self) -> &'static str {
+        match self {
+            QualityPreset::Fast => "28",
+            QualityPreset::Balanced => "24",
+            QualityPreset::High => "20",
+        }
+    }
+}
+
+/// Supported hardware-accelerated H.264 encoders.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HardwareEncoder {
+    VideoToolbox,
+    Nvenc,
+    Qsv,
+    Vaapi,
+}
+
+impl HardwareEncoder {
+    pub fn ffmpeg_name(self) -> &'static str {
+        match self {
+            HardwareEncoder::VideoToolbox => "h264_videotoolbox",
+            HardwareEncoder::Nvenc => "h264_nvenc",
+            HardwareEncoder::Qsv => "h264_qsv",
+            HardwareEncoder::Vaapi => "h264_vaapi",
+        }
+    }
+}
+
+/// Selected H.264 video encoder.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum VideoEncoder {
+    Hardware(HardwareEncoder),
+    Software,
+}
+
+impl VideoEncoder {
+    pub fn ffmpeg_name(self) -> &'static str {
+        match self {
+            VideoEncoder::Hardware(hw) => hw.ffmpeg_name(),
+            VideoEncoder::Software => "libx264",
+        }
+    }
+}
+
+/// Detects the best available hardware H.264 encoder from `ffmpeg -encoders` (cached).
+pub fn detect_hardware_encoder() -> Option<HardwareEncoder> {
+    static DETECTED: std::sync::OnceLock<Option<HardwareEncoder>> = std::sync::OnceLock::new();
+    *DETECTED.get_or_init(|| {
+        let output = std::process::Command::new("ffmpeg")
+            .args(["-hide_banner", "-encoders"])
+            .output()
+            .ok()?;
+        if !output.status.success() {
+            return None;
+        }
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        let candidates = if cfg!(target_os = "macos") {
+            &[HardwareEncoder::VideoToolbox][..]
+        } else {
+            &[
+                HardwareEncoder::Nvenc,
+                HardwareEncoder::Qsv,
+                HardwareEncoder::Vaapi,
+            ][..]
+        };
+        candidates
+            .iter()
+            .copied()
+            .find(|hw| stdout.contains(hw.ffmpeg_name()))
+    })
 }
 
 /// Metadata for a loaded video file.

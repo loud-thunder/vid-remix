@@ -1,5 +1,5 @@
 use super::time_map::build_ffmpeg_args;
-use super::{MatchMode, QualityPreset};
+use super::{MatchMode, QualityPreset, VideoEncoder};
 use std::io::{BufRead, BufReader};
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
@@ -37,6 +37,7 @@ pub fn start_export(
     video_fps: f64,
     mode: MatchMode,
     preset: QualityPreset,
+    encoder: VideoEncoder,
 ) -> ExportHandle {
     let (tx, rx) = mpsc::channel();
     let cancelled = Arc::new(AtomicBool::new(false));
@@ -52,6 +53,7 @@ pub fn start_export(
             video_fps,
             mode,
             preset,
+            encoder,
         );
 
         let mut child: Child = match Command::new("ffmpeg")
