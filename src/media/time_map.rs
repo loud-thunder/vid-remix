@@ -1,4 +1,4 @@
-use super::{MatchMode, QualityPreset};
+use super::{HardwareEncoder, MatchMode, QualityPreset, VideoEncoder};
 use std::path::Path;
 
 /// Maps an audio playback timestamp `t_audio` to the corresponding source video
@@ -37,6 +37,7 @@ pub fn build_ffmpeg_args(
     video_fps: f64,
     mode: MatchMode,
     preset: QualityPreset,
+    encoder: VideoEncoder,
 ) -> Vec<String> {
     let mut args = vec![
         "-y".to_string(),
@@ -104,17 +105,39 @@ pub fn build_ffmpeg_args(
         "-t".into(),
         dur_str,
         "-c:v".into(),
-        "libx264".into(),
-        "-preset".into(),
-        preset.x264_preset().into(),
-        "-crf".into(),
-        preset.crf().into(),
+        encoder.ffmpeg_name().into(),
+    ]);
+
+    match encoder {
+        VideoEncoder::Software => {
+            args.extend([
+                "-preset".into(),
+                preset.x264_preset().into(),
+                "-crf".into(),
+                preset.crf().into(),
+            ]);
+        }
+        VideoEncoder::Hardware(HardwareEncoder::VideoToolbox) => {
+            args.extend(["-q:v".into(), preset.videotoolbox_q().into()]);
+        }
+        VideoEncoder::Hardware(HardwareEncoder::Nvenc) => {
+            args.extend(["-cq".into(), preset.hw_qp().into()]);
+        }
+        VideoEncoder::Hardware(HardwareEncoder::Qsv) => {
+            args.extend(["-global_quality".into(), preset.hw_qp().into()]);
+        }
+        VideoEncoder::Hardware(HardwareEncoder::Vaapi) => {
+            args.extend(["-qp".into(), preset.hw_qp().into()]);
+        }
+    }
+
+    args.extend([
         "-pix_fmt".into(),
         "yuv420p".into(),
         "-c:a".into(),
         "aac".into(),
         "-b:a".into(),
-        "192k".into(),
+        "128k".into(),
         "-movflags".into(),
         "+faststart".into(),
         out_str,
@@ -157,10 +180,31 @@ mod tests {
             30.0,
             MatchMode::TimeStretch,
             QualityPreset::Balanced,
+            VideoEncoder::Software,
         );
         assert!(args.contains(&"setpts=2.000000*PTS".to_string()));
         assert!(args.contains(&"libx264".to_string()));
         assert!(args.contains(&"medium".to_string()));
-        assert!(args.contains(&"18".to_string()));
+        assert!(args.contains(&"24".to_string()));
+        assert!(args.contains(&"128k".to_string()));
+    }
+
+    #[test]
+    fn build_args_supports_hardware_encoder() {
+        let args = build_ffmpeg_args(
+            Path::new("v.mp4"),
+            Path::new("a.mp3"),
+            Path::new("out.mp4"),
+            5.0,
+            10.0,
+            30.0,
+            MatchMode::Loop,
+            QualityPreset::Balanced,
+            VideoEncoder::Hardware(HardwareEncoder::VideoToolbox),
+        );
+        assert!(args.contains(&"h264_videotoolbox".to_string()));
+        assert!(args.contains(&"-q:v".to_string()));
+        assert!(args.contains(&"65".to_string()));
+        assert!(!args.contains(&"libx264".to_string()));
     }
 }

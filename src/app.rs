@@ -1,6 +1,9 @@
 use crate::media::export::{start_export, ExportEvent, ExportHandle};
 use crate::media::probe::{probe_audio, probe_video};
-use crate::media::{AudioInfo, MatchMode, QualityPreset, VideoInfo};
+use crate::media::{
+    detect_hardware_encoder, AudioInfo, HardwareEncoder, MatchMode, QualityPreset, VideoEncoder,
+    VideoInfo,
+};
 use crate::preview::audio::AudioPlayer;
 use crate::preview::video::VideoFrameCache;
 use crate::preview::PreviewClock;
@@ -13,6 +16,8 @@ pub struct VidRemixApp {
     audio: Option<AudioInfo>,
     mode: MatchMode,
     preset: QualityPreset,
+    hardware_encoder: Option<HardwareEncoder>,
+    use_hardware_encoder: bool,
 
     clock: PreviewClock,
     audio_player: AudioPlayer,
@@ -26,12 +31,20 @@ pub struct VidRemixApp {
 
 impl VidRemixApp {
     pub fn new(ffmpeg_error: Option<String>) -> Self {
+        let hardware_encoder = if ffmpeg_error.is_none() {
+            detect_hardware_encoder()
+        } else {
+            None
+        };
+        let use_hardware_encoder = hardware_encoder.is_some();
         Self {
             ffmpeg_error,
             video: None,
             audio: None,
             mode: MatchMode::Loop,
             preset: QualityPreset::Balanced,
+            hardware_encoder,
+            use_hardware_encoder,
             clock: PreviewClock::default(),
             audio_player: AudioPlayer::default(),
             video_cache: VideoFrameCache::default(),
@@ -182,6 +195,13 @@ impl VidRemixApp {
             self.audio_player.pause();
             self.export_progress = 0.0;
             self.status_msg = None;
+            let encoder = if self.use_hardware_encoder {
+                self.hardware_encoder
+                    .map(VideoEncoder::Hardware)
+                    .unwrap_or(VideoEncoder::Software)
+            } else {
+                VideoEncoder::Software
+            };
             self.export_handle = Some(start_export(
                 video.path.clone(),
                 audio.path.clone(),
@@ -191,6 +211,7 @@ impl VidRemixApp {
                 video.fps,
                 self.mode,
                 self.preset,
+                encoder,
             ));
         }
     }
@@ -375,6 +396,16 @@ impl eframe::App for VidRemixApp {
                     for p in [QualityPreset::Fast, QualityPreset::Balanced, QualityPreset::High] {
                         ui.radio_value(&mut self.preset, p, p.label());
                     }
+
+                    ui.separator();
+                    let hw_label = match self.hardware_encoder {
+                        Some(hw) => format!("Hardware ({})", hw.ffmpeg_name()),
+                        None => "Hardware (unavailable)".to_string(),
+                    };
+                    ui.add_enabled(
+                        self.hardware_encoder.is_some(),
+                        egui::Checkbox::new(&mut self.use_hardware_encoder, hw_label),
+                    );
 
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         if let Some(handle) = &self.export_handle {
