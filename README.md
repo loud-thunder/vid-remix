@@ -7,6 +7,8 @@
 
 `vid-remix` is a native, lightweight desktop application built in Rust for creators, editors, and musicians who need to sync a video clip to a song, voiceover, or sound effect without spinning up a heavy timeline editor. Drop in your video and audio, pick a timing strategy, preview the result in real time, and export a ready-to-share MP4.
 
+![vid-remix](docs/screenshot.png)
+
 ---
 
 ## Why vid-remix?
