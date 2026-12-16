@@ -35,6 +35,7 @@
 - **Live Synchronized Preview** — Play, pause, and scrub through the matched video and audio in real time.
 - **Drag-and-Drop Media Loading** — Drop video and audio files directly into the window, or use the native file dialog.
 - **Flexible Export Presets** — Choose between **Fast**, **Balanced**, and **High** quality H.264 + AAC MP4 presets.
+- **Hardware-Accelerated Encoding** — Auto-detects hardware H.264 encoders (VideoToolbox, NVENC, QSV, VAAPI) for much faster renders, with a software (`libx264`) fallback and a manual Hardware/Software toggle.
 - **Non-Blocking Background Export** — Encode in the background with live progress and instant cancel support.
 
 ---
@@ -60,11 +61,11 @@
 
 ### Quick Install (One-Liner)
 
-Download the latest release binary (`v1.0.0`) directly from GitHub Releases into `~/.local/bin/vid-remix`:
+Download the latest release binary (`v1.1.0`) directly from GitHub Releases into `~/.local/bin/vid-remix`:
 
 ```bash
 mkdir -p ~/.local/bin && \
-curl -fsSL https://github.com/loud-thunder/vid-remix/releases/download/v1.0.0/vid-remix -o ~/.local/bin/vid-remix && \
+curl -fsSL https://github.com/loud-thunder/vid-remix/releases/download/v1.1.0/vid-remix -o ~/.local/bin/vid-remix && \
 chmod +x ~/.local/bin/vid-remix
 ```
 
@@ -78,11 +79,20 @@ export PATH="$HOME/.local/bin:$PATH"
 
 ### macOS Gatekeeper Note
 
-If macOS blocks execution of the downloaded binary because it is unnotarized, clear the quarantine attribute:
+If macOS blocks execution of the downloaded binary because it is unnotarized (it may be `SIGKILL`ed with "terminated by signal" on first run), run the following fix sequence:
 
 ```bash
+# macOS 15+ (Sequoia and newer): the blocking attribute is com.apple.provenance
+xattr -d com.apple.provenance ~/.local/bin/vid-remix
+
+# If it is still killed, ad-hoc re-sign the binary — this is often the step that actually fixes it:
+codesign -s - --force ~/.local/bin/vid-remix
+
+# Pre-Sequoia macOS: clear the quarantine attribute instead
 xattr -d com.apple.quarantine ~/.local/bin/vid-remix
 ```
+
+> Tip: diagnose first with `xattr -l ~/.local/bin/vid-remix`. If `com.apple.quarantine` is absent (common on macOS 15+), go straight to the `com.apple.provenance` removal and re-sign steps above.
 
 ### Building from Source
 
@@ -92,6 +102,12 @@ Alternatively, clone the repository and build with Cargo:
 git clone https://github.com/loud-thunder/vid-remix.git
 cd vid-remix
 cargo build --release
+```
+
+Or install straight from crates.io:
+
+```bash
+cargo install vid-remix
 ```
 
 ---
